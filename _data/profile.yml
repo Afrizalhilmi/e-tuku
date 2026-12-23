@@ -1,0 +1,13 @@
+name: "Tri Afrizal Hilmi, S.Pd."
+brand: "e-tuku"
+handle: "@afrizalhilmi"
+bio: "Kumpulan produk digital, media pembelajaran interaktif, e-book, dan resource siap pakai di e-tuku."
+avatar: "https://ui-avatars.com/api/?name=Tri+Afrizal+Hilmi&size=256&background=0f172a&color=fff"
+verified: true
+socials:
+  - platform: "Instagram"
+    url: "https://instagram.com/afrizalhilmi"
+  - platform: "YouTube"
+    url: "https://youtube.com/@afrizalhilmi"
+  - platform: "GitHub"
+    url: "https://github.com/afrizalhilmi"

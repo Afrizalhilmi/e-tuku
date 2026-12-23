@@ -1,0 +1,20 @@
+title: "e-tuku — Tri Afrizal Hilmi, S.Pd."
+description: "Platform e-commerce produk digital dan link-in-bio oleh Tri Afrizal Hilmi, S.Pd."
+baseurl: "/e-tuku"
+url: "https://afrizalhilmi.github.io"
+
+# Endpoint Google Apps Script untuk mencatat pesanan (wajib diganti setelah Deploy Web App)
+gas_endpoint: "https://script.google.com/macros/s/AKfycbwmdaY0BLJfckPjffh5Nniko7DsqcQ66p94CQuwr6USDCB44VJ-_5WlRgBHeivk8ZMt/exec"
+whatsapp_number: "6289674198194" # Ganti dengan nomor WA aktif (diawali 62, tanpa +)
+
+collections:
+  products:
+    output: true
+    permalink: /produk/:slug/
+
+defaults:
+  - scope:
+      path: ""
+      type: "products"
+    values:
+      layout: "product"

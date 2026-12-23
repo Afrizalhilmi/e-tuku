@@ -1,0 +1,65 @@
+---
+layout: default
+---
+
+<a href="{{ '/' | relative_url }}" class="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-slate-900 mb-4">
+  &larr; Kembali ke e-tuku
+</a>
+
+<div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+  <img src="{{ page.thumbnail }}" alt="{{ page.title }}" class="w-full h-56 object-cover">
+  <div class="p-6">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase text-blue-600">{{ page.category }}</span>
+      {% if page.sold_count %}
+        <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+          {{ page.sold_count }}+ terjual
+        </span>
+      {% endif %}
+    </div>
+
+    <h1 class="text-2xl font-bold mt-1">{{ page.title }}</h1>
+
+    <div class="flex items-baseline gap-3 mt-3 mb-5">
+      <span class="text-2xl font-extrabold text-slate-900">Rp {{ page.price }}</span>
+      {% if page.original_price %}
+        <span class="text-sm text-slate-400 line-through">Rp {{ page.original_price }}</span>
+      {% endif %}
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2 mb-6">
+      <button onclick='addToCart({
+        id: "{{ page.slug }}",
+        title: {{ page.title | jsonify }},
+        price: {{ page.price }},
+        image: "{{ page.thumbnail }}"
+      }); openCart();' class="flex-1 min-h-[44px] py-3 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition">
+        Beli Sekarang
+      </button>
+
+      {% if page.demo_url and page.demo_url != "" %}
+        <a href="{{ page.demo_url }}" target="_blank" class="min-h-[44px] px-5 py-3 border border-slate-300 text-sm font-semibold rounded-xl hover:bg-slate-50 transition text-center flex items-center justify-center">
+          Coba Demo
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="prose prose-sm max-w-none text-slate-700 border-t border-slate-100 pt-5">
+      {{ content }}
+    </div>
+
+    {% if site.data.testimonials %}
+    <div class="mt-6 pt-5 border-t border-slate-100">
+      <h2 class="text-sm font-bold mb-3">Ulasan Pembeli</h2>
+      <div class="space-y-2.5">
+        {% for t in site.data.testimonials limit:2 %}
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <p class="text-xs text-slate-700 italic">"{{ t.text }}"</p>
+            <p class="text-[11px] font-semibold text-slate-500 mt-1">— {{ t.name }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>

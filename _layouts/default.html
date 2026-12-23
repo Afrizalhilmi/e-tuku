@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+
+  {% assign seo_title = page.title | default: site.title %}
+  {% assign seo_desc = page.description | default: site.description %}
+  {% assign seo_img = page.thumbnail | default: site.data.profile.avatar %}
+
+  <title>{{ seo_title }} | {{ site.title }}</title>
+  <meta name="description" content="{{ seo_desc }}">
+
+  <!-- Open Graph (WhatsApp, Instagram, Facebook) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:title" content="{{ seo_title }}">
+  <meta property="og:description" content="{{ seo_desc }}">
+  <meta property="og:image" content="{{ seo_img }}">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo_title }}">
+  <meta name="twitter:description" content="{{ seo_desc }}">
+  <meta name="twitter:image" content="{{ seo_img }}">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.SHOP_CONFIG = {
+      gasEndpoint: "{{ site.gas_endpoint }}",
+      waNumber: "{{ site.whatsapp_number }}",
+      qrisImage: "{{ '/assets/img/qris-etuku.png' | relative_url }}",
+      coupons: {
+        "GURUHEBAT": 10000,
+        "ETUKU2026": 5000
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen font-sans antialiased pb-24">
+  <main class="max-w-xl mx-auto px-4 py-8">
+    {{ content }}
+  </main>
+
+  {% include cart-drawer.html %}
+  <script src="{{ '/assets/js/shop.js' | relative_url }}"></script>
+</body>
+</html>
