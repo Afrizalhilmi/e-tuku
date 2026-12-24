@@ -3,6 +3,7 @@ let appliedDiscount = 0;
 let appliedCouponCode = '';
 let uniqueCode = Math.floor(100 + Math.random() * 899); // 3 digit: 100 - 998
 let activeCategory = 'Semua';
+let selectedPaymentMethod = 'QRIS'; // <-- Baru: menyimpan metode bayar pilihan
 
 function switchTab(tab) {
   const isLinks = tab === 'links';
@@ -60,6 +61,48 @@ function filterProducts() {
   if (noMsg) noMsg.classList.toggle('hidden', visibleCount > 0);
 }
 
+/* Baru: Logika Pilih Metode Bayar (QRIS / Transfer Bank) */
+function switchPaymentMethod(method) {
+  selectedPaymentMethod = method;
+  const isQris = method === 'QRIS';
+
+  document.getElementById('panel-qris').classList.toggle('hidden', !isQris);
+  document.getElementById('panel-transfer').classList.toggle('hidden', isQris);
+
+  document.getElementById('pay-tab-qris').className = isQris
+    ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition'
+    : 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 transition';
+  document.getElementById('pay-tab-transfer').className = !isQris
+    ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition'
+    : 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 transition';
+}
+
+function renderBankAccounts() {
+  const listEl = document.getElementById('bank-list');
+  if (!listEl) return;
+  const accounts = window.SHOP_CONFIG.bankAccounts || [];
+  listEl.innerHTML = accounts.map(acc => `
+    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3">
+      <div>
+        <p class="text-xs font-bold text-slate-900">${acc.bank}</p>
+        <p class="text-sm font-mono font-semibold text-slate-800 tracking-wide">${acc.number}</p>
+        <p class="text-[11px] text-slate-500">a.n. ${acc.holder}</p>
+      </div>
+      <button type="button" onclick="copyRekening('${acc.number}', this)"
+        class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition">
+        Salin
+      </button>
+    </div>
+  `).join('');
+}
+
+function copyRekening(num, btn) {
+  navigator.clipboard.writeText(num);
+  const oldText = btn.textContent;
+  btn.textContent = 'Disalin!';
+  setTimeout(() => { btn.textContent = oldText; }, 1500);
+}
+
 function saveCart() {
   localStorage.setItem('etuku_cart', JSON.stringify(cart));
   renderCart();
@@ -68,7 +111,7 @@ function saveCart() {
 function addToCart(item) {
   const existing = cart.find(i => i.id === item.id);
   if (existing) {
-    if (item.price > 0) existing.qty += 1; // Produk gratis cukup 1 qty
+    if (item.price > 0) existing.qty += 1;
   } else {
     cart.push({ ...item, qty: 1 });
   }
@@ -145,7 +188,7 @@ function renderCart() {
       actionBtn.textContent = 'Kirim Link Gratis ke Email';
       actionBtn.className = 'w-full min-h-[44px] py-3 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 transition';
     } else {
-      actionBtn.textContent = 'Lanjut ke Pembayaran QRIS';
+      actionBtn.textContent = 'Lanjut ke Pembayaran';
       actionBtn.className = 'w-full min-h-[44px] py-3 bg-slate-900 text-white font-bold rounded-xl text-sm hover:bg-slate-800 transition';
     }
   }
@@ -188,6 +231,8 @@ function handleStep1Action() {
   } else {
     document.getElementById('qris-total-display').textContent = 'Rp ' + total.toLocaleString('id-ID');
     document.getElementById('qris-img').src = window.SHOP_CONFIG.qrisImage;
+    renderBankAccounts();            // <-- Baru: tampilkan daftar rekening
+    switchPaymentMethod('QRIS');     // <-- Baru: default ke tab QRIS
     document.getElementById('checkout-step-1').classList.add('hidden');
     document.getElementById('checkout-step-2').classList.remove('hidden');
   }
@@ -255,7 +300,7 @@ async function confirmCheckout() {
   }
 
   const msg = encodeURIComponent(
-    `Halo e-tuku, saya sudah melakukan pembayaran QRIS untuk:\n${itemsText}\n\n` +
+    `Halo e-tuku, saya sudah melakukan pembayaran via ${selectedPaymentMethod} untuk:\n${itemsText}\n\n` +
     `Kode Unik: ${code}\nTotal Transfer: Rp ${total.toLocaleString('id-ID')}\n` +
     `Nama: ${name}\nEmail: ${email}`
   );
