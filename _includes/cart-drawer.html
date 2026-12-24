@@ -50,27 +50,51 @@
         <input type="text" id="buyer-name" placeholder="Nama Lengkap" class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl text-sm">
         <input type="email" id="buyer-email" placeholder="Email (link download dikirim ke sini)" class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl text-sm">
         <button id="checkout-action-btn" onclick="handleStep1Action()" class="w-full min-h-[44px] py-3 bg-slate-900 text-white font-bold rounded-xl text-sm hover:bg-slate-800 transition">
-          Lanjut ke Pembayaran QRIS
+          Lanjut ke Pembayaran
         </button>
       </div>
     </div>
 
-    <!-- Step 2: Tampilan QRIS (untuk pesanan berbayar) -->
+    <!-- Step 2: Pilihan Metode Pembayaran (QRIS / Transfer Bank) -->
     <div id="checkout-step-2" class="hidden text-center space-y-4">
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
         <p class="text-xs text-blue-700 font-medium">Transfer tepat sejumlah (termasuk kode unik):</p>
         <p id="qris-total-display" class="text-2xl font-extrabold text-blue-900 mt-1">Rp 0</p>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 inline-block">
-        <img id="qris-img" src="" alt="QRIS e-tuku" class="w-56 h-56 object-contain mx-auto">
+    <!-- Tab Pilih Metode Bayar -->
+      <div class="flex bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="pay-tab-qris" onclick="switchPaymentMethod('QRIS')"
+          class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition">
+          <!-- QRIS -->
+          QR Saweria
+        </button>
+        <button type="button" id="pay-tab-transfer" onclick="switchPaymentMethod('Transfer Bank')"
+          class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 transition">
+          Transfer Bank
+        </button>
       </div>
 
-      <p class="text-xs text-slate-500">
-        Scan QRIS menggunakan m-Banking, DANA, OVO, GoPay, atau ShopeePay. Setelah bayar, klik tombol konfirmasi di bawah.
-      </p>
+    <!-- Panel QRIS -->
+      <div id="panel-qris" class="space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 inline-block">
+          <img id="qris-img" src="" alt="QRIS e-tuku" class="w-52 h-52 object-contain mx-auto">
+        </div>
+        <p class="text-xs text-slate-500">
+          <!-- Scan QRIS menggunakan m-Banking, DANA, OVO, GoPay, atau ShopeePay. -->
+          Scan QR Code menggunakan kamera. Anda akan diarahkan ke halaman saweria.
+        </p>
+      </div>
 
-      <div class="space-y-2">
+    <!-- Panel Transfer Bank -->
+      <div id="panel-transfer" class="hidden space-y-2.5 text-left">
+        <div id="bank-list" class="space-y-2"></div>
+          <p class="text-xs text-slate-500 text-center">
+            Salin nomor rekening di atas dan transfer sesuai nominal tepat (termasuk 3 digit kode unik).
+          </p>
+      </div>
+
+      <div class="space-y-2 pt-2">
         <button onclick="confirmCheckout()" class="w-full min-h-[44px] py-3 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 transition">
           Saya Sudah Bayar (Konfirmasi WA)
         </button>
@@ -79,7 +103,7 @@
         </button>
       </div>
     </div>
-
+    
     <!-- Step 3: Sukses Produk Gratis (Lead Magnet) -->
     <div id="checkout-step-free-success" class="hidden text-center space-y-4 py-4">
       <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
