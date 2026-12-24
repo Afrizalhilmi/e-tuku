@@ -16,14 +16,16 @@
     <div id="checkout-step-1">
       <div id="cart-items" class="space-y-3 mb-4"></div>
 
-      <!-- Kupon Diskon -->
-      <div class="flex gap-2 mb-4">
-        <input type="text" id="coupon-input" placeholder="Kode promo (opsional)" class="flex-1 min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl text-xs uppercase">
-        <button onclick="applyCoupon()" class="min-h-[44px] px-4 py-2 bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl hover:bg-slate-300 transition">
-          Pakai
-        </button>
+      <!-- Kupon Diskon (disembunyikan jika total Rp 0) -->
+      <div id="coupon-section">
+        <div class="flex gap-2 mb-2">
+          <input type="text" id="coupon-input" placeholder="Kode promo (opsional)" class="flex-1 min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl text-xs uppercase">
+          <button onclick="applyCoupon()" class="min-h-[44px] px-4 py-2 bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl hover:bg-slate-300 transition">
+            Pakai
+          </button>
+        </div>
+        <p id="coupon-msg" class="text-xs mb-3 hidden"></p>
       </div>
-      <p id="coupon-msg" class="text-xs mb-3 hidden"></p>
 
       <div class="border-t border-slate-100 pt-4 space-y-2.5 text-sm">
         <div class="flex justify-between text-slate-500">
@@ -34,7 +36,7 @@
           <span>Diskon Kupon</span>
           <span id="cart-discount">-Rp 0</span>
         </div>
-        <div class="flex justify-between text-slate-500">
+        <div class="flex justify-between text-slate-500" id="unique-row">
           <span>Kode Unik (3 Digit)</span>
           <span id="cart-unique-code">+Rp 0</span>
         </div>
@@ -47,13 +49,13 @@
       <div class="space-y-2.5 mt-4">
         <input type="text" id="buyer-name" placeholder="Nama Lengkap" class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl text-sm">
         <input type="email" id="buyer-email" placeholder="Email (link download dikirim ke sini)" class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl text-sm">
-        <button onclick="goToQris()" class="w-full min-h-[44px] py-3 bg-slate-900 text-white font-bold rounded-xl text-sm hover:bg-slate-800 transition">
+        <button id="checkout-action-btn" onclick="handleStep1Action()" class="w-full min-h-[44px] py-3 bg-slate-900 text-white font-bold rounded-xl text-sm hover:bg-slate-800 transition">
           Lanjut ke Pembayaran QRIS
         </button>
       </div>
     </div>
 
-    <!-- Step 2: Tampilan QRIS -->
+    <!-- Step 2: Tampilan QRIS (untuk pesanan berbayar) -->
     <div id="checkout-step-2" class="hidden text-center space-y-4">
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
         <p class="text-xs text-blue-700 font-medium">Transfer tepat sejumlah (termasuk kode unik):</p>
@@ -76,6 +78,20 @@
           &larr; Ubah Pesanan
         </button>
       </div>
+    </div>
+
+    <!-- Step 3: Sukses Produk Gratis (Lead Magnet) -->
+    <div id="checkout-step-free-success" class="hidden text-center space-y-4 py-4">
+      <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+        &#10003;
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Link Unduhan Sedang Dikirim!</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Terima kasih! Tautan download produk gratis Anda otomatis dikirim ke email yang Anda masukkan. Silakan cek kotak masuk (atau folder Spam/Promotions).
+      </p>
+      <button onclick="closeCart()" class="w-full min-h-[44px] py-3 bg-slate-900 text-white font-bold rounded-xl text-sm hover:bg-slate-800 transition">
+        Tutup
+      </button>
     </div>
   </div>
 </div>

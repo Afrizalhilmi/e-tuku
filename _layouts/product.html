@@ -13,7 +13,7 @@ layout: default
       <span class="text-xs font-semibold uppercase text-blue-600">{{ page.category }}</span>
       {% if page.sold_count %}
         <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-          {{ page.sold_count }}+ terjual
+          {{ page.sold_count }}+ {% if page.price == 0 %}diunduh{% else %}terjual{% endif %}
         </span>
       {% endif %}
     </div>
@@ -21,9 +21,13 @@ layout: default
     <h1 class="text-2xl font-bold mt-1">{{ page.title }}</h1>
 
     <div class="flex items-baseline gap-3 mt-3 mb-5">
-      <span class="text-2xl font-extrabold text-slate-900">Rp {{ page.price }}</span>
-      {% if page.original_price %}
-        <span class="text-sm text-slate-400 line-through">Rp {{ page.original_price }}</span>
+      {% if page.price == 0 %}
+        <span class="text-2xl font-extrabold text-emerald-600">GRATIS</span>
+      {% else %}
+        <span class="text-2xl font-extrabold text-slate-900">Rp {{ page.price }}</span>
+        {% if page.original_price and page.original_price > 0 %}
+          <span class="text-sm text-slate-400 line-through">Rp {{ page.original_price }}</span>
+        {% endif %}
       {% endif %}
     </div>
 
@@ -33,8 +37,8 @@ layout: default
         title: {{ page.title | jsonify }},
         price: {{ page.price }},
         image: "{{ page.thumbnail }}"
-      }); openCart();' class="flex-1 min-h-[44px] py-3 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition">
-        Beli Sekarang
+      }); openCart();' class="flex-1 min-h-[44px] py-3 {% if page.price == 0 %}bg-emerald-600 hover:bg-emerald-700{% else %}bg-slate-900 hover:bg-slate-800{% endif %} text-white text-sm font-bold rounded-xl transition">
+        {% if page.price == 0 %}Unduh Gratis Sekarang{% else %}Beli Sekarang{% endif %}
       </button>
 
       {% if page.demo_url and page.demo_url != "" %}

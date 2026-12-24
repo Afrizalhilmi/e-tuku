@@ -1,23 +1,13 @@
-# e-tuku — Platform E-Commerce & Link-in-Bio (GitHub Pages + Jekyll)
+# e-tuku v2.0 — Platform E-Commerce & Link-in-Bio (GitHub Pages + Jekyll)
 
 Kreator: **Tri Afrizal Hilmi, S.Pd.**  
-Rencana URL: `https://afrizalhilmi.github.io/e-tuku`
+URL: `https://afrizalhilmi.github.io/e-tuku`
 
-## Langkah Instalasi Cepat
-
-1. **Upload ke GitHub:**
-   - Buat repositori baru bernama `e-tuku` (Public).
-   - Ekstrak file ZIP ini, lalu upload seluruh isinya ke root repositori `e-tuku`.
-   - Aktifkan **Settings > Pages > Branch: `main` / `/(root)`**.
-
-2. **Setup Google Sheets & Apps Script (Auto-Setup Tanpa Header Manual):**
-   - Buat Google Sheets kosong baru (misal: `DB e-tuku`).
-   - Buka **Extensions > Apps Script**, tempel isi file `Code.gs`.
-   - Jalankan fungsi `initDatabase` 1x (opsional, karena otomatis dibuat saat pesanan pertama masuk).
-   - Pasang Trigger: **Triggers > Add Trigger** -> pilih `kirimEmailOtomatis` -> *From spreadsheet* -> *On edit*.
-   - **Deploy > New deployment > Web app** (*Execute as: Me*, *Who has access: Anyone*).
-   - Salin URL Web App (`/exec`) ke `gas_endpoint` di `_config.yml`.
-
-3. **Lengkapi QRIS & Nomor WA:**
-   - Ganti `whatsapp_number` di `_config.yml`.
-   - Letakkan gambar QRIS statis Anda di `assets/img/qris-etuku.png`.
+## Apa yang Baru di v2.0?
+- **HTML Email Branded & Invoice:** Header navy (`#0f172a`), logo huruf `e`, tombol biru besar **Unduh Produk Sekarang**, ringkasan ID Pesanan, Tanggal, Produk, dan Total.
+- **Notifikasi Email Admin & Anti-Duplikasi (`LockService`):** Mencegah bentrok baris dan langsung memberi tahu admin via email saat ada pesanan berbayar masuk.
+- **Dropdown Status Kolom H:** Validasi otomatis `PENDING`, `LUNAS`, `BATAL` di Google Sheets tab `ORDERS`.
+- **Filter Kategori & Pencarian Real-Time** di halaman katalog.
+- **Produk Gratis (Lead Magnet `Rp 0`):** Form Nama + Email langsung kirim link download otomatis tanpa layar QRIS.
+- **Halaman Cara Order & FAQ:** Tersedia di `/panduan/`.
+- **GA4, Favicon SVG huruf "e", & `manifest.json` ringan.**

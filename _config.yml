@@ -3,9 +3,10 @@ description: "Platform e-commerce produk digital dan link-in-bio oleh Tri Afriza
 baseurl: "/e-tuku"
 url: "https://afrizalhilmi.github.io"
 
-# Endpoint Google Apps Script untuk mencatat pesanan (wajib diganti setelah Deploy Web App)
+# Endpoint Google Apps Script (wajib diganti setelah Deploy Web App)
 gas_endpoint: "https://script.google.com/macros/s/AKfycbwmdaY0BLJfckPjffh5Nniko7DsqcQ66p94CQuwr6USDCB44VJ-_5WlRgBHeivk8ZMt/exec"
 whatsapp_number: "6289674198194" # Ganti dengan nomor WA aktif (diawali 62, tanpa +)
+ga4_measurement_id: "" # Opsional: isi contoh "G-XXXXXXXXXX" untuk Google Analytics 4
 
 collections:
   products:

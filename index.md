@@ -37,7 +37,7 @@ title: Beranda
 <!-- Bagian Tautan (Link-in-Bio) -->
 <section id="section-links" class="space-y-3">
   {% for link in site.data.links %}
-    <a href="{{ link.url }}" target="_blank"
+    <a href="{{ link.url }}" {% if link.url contains 'http' %}target="_blank"{% endif %}
        class="flex items-center justify-between w-full p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-slate-400 hover:shadow transition">
       <span class="font-medium text-sm">{{ link.title }}</span>
       {% if link.badge != "" %}
@@ -48,14 +48,32 @@ title: Beranda
 </section>
 
 <!-- Bagian Produk Digital (E-Commerce) -->
-<section id="section-shop" class="hidden">
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<section id="section-shop" class="hidden space-y-4">
+  <!-- Pencarian Real-Time & Filter Kategori -->
+  <div class="space-y-3">
+    <input type="text" id="search-input" oninput="filterProducts()" placeholder="Cari produk, template, atau e-book..."
+           class="w-full min-h-[44px] px-4 py-2 bg-white border border-slate-200 rounded-2xl text-sm shadow-sm focus:outline-none focus:border-slate-400">
+
+    <div class="flex flex-wrap gap-2" id="category-filters">
+      <button onclick="setCategory('Semua', this)" class="cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white transition">Semua</button>
+      <button onclick="setCategory('Template', this)" class="cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Template</button>
+      <button onclick="setCategory('Media Interaktif', this)" class="cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Media Interaktif</button>
+      <button onclick="setCategory('E-Book', this)" class="cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">E-Book</button>
+      <button onclick="setCategory('Gratis', this)" class="cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 transition">Gratis</button>
+    </div>
+  </div>
+
+  <!-- Grid Produk -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="products-grid">
     {% for product in site.products %}
-      <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+      <article class="product-card bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col"
+               data-title="{{ product.title | downcase }}"
+               data-category="{{ product.category }}"
+               data-price="{{ product.price }}">
         <a href="{{ product.url | relative_url }}" class="relative block">
           <img src="{{ product.thumbnail }}" alt="{{ product.title }}" class="w-full h-36 object-cover">
           {% if product.badge %}
-            <span class="absolute top-2 left-2 bg-slate-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ product.badge }}</span>
+            <span class="absolute top-2 left-2 {% if product.price == 0 %}bg-emerald-600{% else %}bg-slate-900/90{% endif %} text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ product.badge }}</span>
           {% endif %}
         </a>
         <div class="p-3.5 flex flex-col flex-1">
@@ -63,9 +81,13 @@ title: Beranda
           <a href="{{ product.url | relative_url }}" class="font-semibold text-sm mt-0.5 mb-2 hover:underline line-clamp-2">{{ product.title }}</a>
           <div class="mt-auto">
             <div class="flex items-baseline gap-2 mb-3">
-              <span class="font-bold text-slate-900">Rp {{ product.price | round }}</span>
-              {% if product.original_price %}
-                <span class="text-xs text-slate-400 line-through">Rp {{ product.original_price }}</span>
+              {% if product.price == 0 %}
+                <span class="font-bold text-emerald-600">GRATIS</span>
+              {% else %}
+                <span class="font-bold text-slate-900">Rp {{ product.price | round }}</span>
+                {% if product.original_price and product.original_price > 0 %}
+                  <span class="text-xs text-slate-400 line-through">Rp {{ product.original_price }}</span>
+                {% endif %}
               {% endif %}
             </div>
             <button onclick='addToCart({
@@ -73,12 +95,13 @@ title: Beranda
               title: {{ product.title | jsonify }},
               price: {{ product.price }},
               image: "{{ product.thumbnail }}"
-            })' class="w-full min-h-[40px] py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800 transition">
-              + Keranjang
+            }){% if product.price == 0 %}; openCart();{% endif %}' class="w-full min-h-[40px] py-2 {% if product.price == 0 %}bg-emerald-600 hover:bg-emerald-700{% else %}bg-slate-900 hover:bg-slate-800{% endif %} text-white text-xs font-semibold rounded-xl transition">
+              {% if product.price == 0 %}Unduh Gratis{% else %}+ Keranjang{% endif %}
             </button>
           </div>
         </div>
       </article>
     {% endfor %}
   </div>
+  <p id="no-products-msg" class="hidden text-center text-sm text-slate-400 py-8">Produk yang Anda cari tidak ditemukan.</p>
 </section>

@@ -2,17 +2,62 @@ let cart = JSON.parse(localStorage.getItem('etuku_cart') || '[]');
 let appliedDiscount = 0;
 let appliedCouponCode = '';
 let uniqueCode = Math.floor(100 + Math.random() * 899); // 3 digit: 100 - 998
+let activeCategory = 'Semua';
 
 function switchTab(tab) {
   const isLinks = tab === 'links';
-  document.getElementById('section-links').classList.toggle('hidden', !isLinks);
-  document.getElementById('section-shop').classList.toggle('hidden', isLinks);
+  const linksEl = document.getElementById('section-links');
+  const shopEl = document.getElementById('section-shop');
+  if (!linksEl || !shopEl) return;
+
+  linksEl.classList.toggle('hidden', !isLinks);
+  shopEl.classList.toggle('hidden', isLinks);
   document.getElementById('tab-links').className = isLinks
     ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow-sm transition'
     : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 transition';
   document.getElementById('tab-shop').className = !isLinks
     ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow-sm transition'
     : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 transition';
+}
+
+/* Filter Kategori & Pencarian Real-Time */
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => {
+    b.className = 'cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition';
+  });
+  if (btn) {
+    btn.className = 'cat-btn px-3.5 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white transition';
+  }
+  filterProducts();
+}
+
+function filterProducts() {
+  const searchEl = document.getElementById('search-input');
+  const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  const cards = document.querySelectorAll('.product-card');
+  let visibleCount = 0;
+
+  cards.forEach(card => {
+    const title = card.dataset.title || '';
+    const cat = card.dataset.category || '';
+    const price = Number(card.dataset.price || 0);
+
+    const matchSearch = title.includes(query);
+    const matchCat =
+      activeCategory === 'Semua' ||
+      (activeCategory === 'Gratis' ? price === 0 : cat === activeCategory);
+
+    if (matchSearch && matchCat) {
+      card.classList.remove('hidden');
+      visibleCount++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+
+  const noMsg = document.getElementById('no-products-msg');
+  if (noMsg) noMsg.classList.toggle('hidden', visibleCount > 0);
 }
 
 function saveCart() {
@@ -23,7 +68,7 @@ function saveCart() {
 function addToCart(item) {
   const existing = cart.find(i => i.id === item.id);
   if (existing) {
-    existing.qty += 1;
+    if (item.price > 0) existing.qty += 1; // Produk gratis cukup 1 qty
   } else {
     cart.push({ ...item, qty: 1 });
   }
@@ -66,9 +111,10 @@ function applyCoupon() {
 
 function getTotals() {
   const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+  const isFree = cart.length > 0 && subtotal === 0;
   const code = subtotal > 0 ? uniqueCode : 0;
-  const total = Math.max(0, subtotal - appliedDiscount + code);
-  return { subtotal, code, total };
+  const total = subtotal === 0 ? 0 : Math.max(0, subtotal - appliedDiscount + code);
+  return { subtotal, code, total, isFree };
 }
 
 function renderCart() {
@@ -77,19 +123,35 @@ function renderCart() {
   const subtotalEl = document.getElementById('cart-subtotal');
   const discountRow = document.getElementById('discount-row');
   const discountEl = document.getElementById('cart-discount');
+  const uniqueRow = document.getElementById('unique-row');
   const uniqueEl = document.getElementById('cart-unique-code');
   const totalEl = document.getElementById('cart-total');
+  const couponSec = document.getElementById('coupon-section');
+  const actionBtn = document.getElementById('checkout-action-btn');
 
   const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-  const { subtotal, code, total } = getTotals();
+  const { subtotal, code, total, isFree } = getTotals();
 
   if (countEl) countEl.textContent = totalQty;
-  if (subtotalEl) subtotalEl.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+  if (subtotalEl) subtotalEl.textContent = isFree ? 'GRATIS' : 'Rp ' + subtotal.toLocaleString('id-ID');
   if (uniqueEl) uniqueEl.textContent = '+Rp ' + code;
-  if (totalEl) totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
+  if (totalEl) totalEl.textContent = isFree ? 'Rp 0 (GRATIS)' : 'Rp ' + total.toLocaleString('id-ID');
+
+  if (couponSec) couponSec.classList.toggle('hidden', isFree);
+  if (uniqueRow) uniqueRow.classList.toggle('hidden', isFree);
+
+  if (actionBtn) {
+    if (isFree) {
+      actionBtn.textContent = 'Kirim Link Gratis ke Email';
+      actionBtn.className = 'w-full min-h-[44px] py-3 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 transition';
+    } else {
+      actionBtn.textContent = 'Lanjut ke Pembayaran QRIS';
+      actionBtn.className = 'w-full min-h-[44px] py-3 bg-slate-900 text-white font-bold rounded-xl text-sm hover:bg-slate-800 transition';
+    }
+  }
 
   if (discountRow && discountEl) {
-    discountRow.classList.toggle('hidden', appliedDiscount <= 0);
+    discountRow.classList.toggle('hidden', appliedDiscount <= 0 || isFree);
     discountEl.textContent = '-Rp ' + appliedDiscount.toLocaleString('id-ID');
   }
 
@@ -104,29 +166,66 @@ function renderCart() {
       <img src="${item.image}" class="w-12 h-12 rounded-lg object-cover">
       <div class="flex-1 min-w-0">
         <p class="text-xs font-semibold truncate">${item.title}</p>
-        <p class="text-xs text-slate-500">${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</p>
+        <p class="text-xs ${item.price === 0 ? 'text-emerald-600 font-semibold' : 'text-slate-500'}">
+          ${item.price === 0 ? 'GRATIS' : item.qty + ' x Rp ' + item.price.toLocaleString('id-ID')}
+        </p>
       </div>
       <button onclick="removeFromCart('${item.id}')" class="text-red-500 text-xs font-bold px-2">Hapus</button>
     </div>
   `).join('');
 }
 
-function goToQris() {
+function handleStep1Action() {
   if (cart.length === 0) return alert('Keranjang masih kosong.');
   const name = document.getElementById('buyer-name').value.trim();
   const email = document.getElementById('buyer-email').value.trim();
   if (!name || !email) return alert('Mohon isi Nama dan Email terlebih dahulu.');
 
-  const { total } = getTotals();
-  document.getElementById('qris-total-display').textContent = 'Rp ' + total.toLocaleString('id-ID');
-  document.getElementById('qris-img').src = window.SHOP_CONFIG.qrisImage;
-  document.getElementById('checkout-step-1').classList.add('hidden');
-  document.getElementById('checkout-step-2').classList.remove('hidden');
+  const { total, isFree } = getTotals();
+
+  if (isFree) {
+    submitFreeLead(name, email);
+  } else {
+    document.getElementById('qris-total-display').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    document.getElementById('qris-img').src = window.SHOP_CONFIG.qrisImage;
+    document.getElementById('checkout-step-1').classList.add('hidden');
+    document.getElementById('checkout-step-2').classList.remove('hidden');
+  }
 }
 
 function backToStep1() {
   document.getElementById('checkout-step-1').classList.remove('hidden');
   document.getElementById('checkout-step-2').classList.add('hidden');
+  const freeStep = document.getElementById('checkout-step-free-success');
+  if (freeStep) freeStep.classList.add('hidden');
+}
+
+async function submitFreeLead(name, email) {
+  if (window.SHOP_CONFIG.gasEndpoint && !window.SHOP_CONFIG.gasEndpoint.includes('...')) {
+    try {
+      fetch(window.SHOP_CONFIG.gasEndpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          cart,
+          coupon: 'LEAD-MAGNET',
+          uniqueCode: 0,
+          total: 0,
+          isFree: true,
+          timestamp: new Date().toISOString()
+        })
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  document.getElementById('checkout-step-1').classList.add('hidden');
+  document.getElementById('checkout-step-free-success').classList.remove('hidden');
+
+  cart = [];
+  saveCart();
 }
 
 async function confirmCheckout() {
@@ -148,6 +247,7 @@ async function confirmCheckout() {
           coupon: appliedCouponCode,
           uniqueCode: code,
           total,
+          isFree: false,
           timestamp: new Date().toISOString()
         })
       });

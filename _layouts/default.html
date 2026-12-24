@@ -7,6 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
 
+  <!-- Favicon SVG huruf "e" & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='64' font-weight='bold'%3Ee%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='64' font-weight='bold'%3Ee%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="{{ '/manifest.json' | relative_url }}">
+
   {% assign seo_title = page.title | default: site.title %}
   {% assign seo_desc = page.description | default: site.description %}
   {% assign seo_img = page.thumbnail | default: site.data.profile.avatar %}
@@ -27,6 +32,17 @@
   <meta name="twitter:description" content="{{ seo_desc }}">
   <meta name="twitter:image" content="{{ seo_img }}">
 
+  {% if site.ga4_measurement_id and site.ga4_measurement_id != "" %}
+  <!-- Google Analytics 4 (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.ga4_measurement_id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ site.ga4_measurement_id }}');
+  </script>
+  {% endif %}
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     window.SHOP_CONFIG = {
@@ -44,6 +60,14 @@
   <main class="max-w-xl mx-auto px-4 py-8">
     {{ content }}
   </main>
+
+  <footer class="max-w-xl mx-auto px-4 text-center text-xs text-slate-400 mt-6 space-x-3">
+    <a href="{{ '/' | relative_url }}" class="hover:text-slate-700">Beranda</a>
+    <span>&bull;</span>
+    <a href="{{ '/panduan/' | relative_url }}" class="hover:text-slate-700">Cara Order &amp; FAQ</a>
+    <span>&bull;</span>
+    <span>&copy; {{ site.time | date: "%Y" }} e-tuku</span>
+  </footer>
 
   {% include cart-drawer.html %}
   <script src="{{ '/assets/js/shop.js' | relative_url }}"></script>
